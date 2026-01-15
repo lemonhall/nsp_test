@@ -1,0 +1,45 @@
+{
+  "train": {
+    "out_dir": "artifacts",
+    "run_name": "quick",
+    "device": "cpu",
+    "vocab_size": 128,
+    "seq_len": 48,
+    "num_sequences": 8000,
+    "val_ratio": 0.1,
+    "num_clusters": 8,
+    "p_stay_cluster": 0.9,
+    "p_repeat_state": 0.05,
+    "noise": 0.02,
+    "d_model": 128,
+    "nhead": 4,
+    "num_layers": 2,
+    "dim_feedforward": 512,
+    "dropout": 0.1,
+    "epochs": 2,
+    "batch_size": 128,
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "seed": 1337
+  },
+  "synthetic": {
+    "vocab_size": 128,
+    "seq_len": 48,
+    "num_sequences": 8000,
+    "num_clusters": 8,
+    "p_stay_cluster": 0.9,
+    "p_repeat_state": 0.05,
+    "noise": 0.02,
+    "seed": 1337
+  },
+  "model": {
+    "vocab_size": 128,
+    "max_seq_len": 47,
+    "d_model": 128,
+    "nhead": 4,
+    "num_layers": 2,
+    "dim_feedforward": 512,
+    "dropout": 0.1
+  }
+}

@@ -1,0 +1,21 @@
+[project]
+name = "nsp-test"
+version = "0.1.0"
+description = "Transformer-based Next State Prediction (NSP) demo with synthetic behavior sequences"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.4.1",
+    "torch>=2.9.1",
+    "tqdm>=4.67.1",
+]
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
