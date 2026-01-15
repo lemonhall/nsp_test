@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSP（Next State Prediction）项目说明</title>
+
+  <!-- Reveal.js (CDN) -->
+  <link rel="stylesheet" href="https://unpkg.com/reveal.js@5.1.0/dist/reveal.css" />
+  <link rel="stylesheet" href="https://unpkg.com/reveal.js@5.1.0/dist/theme/dracula.css" />
+
+  <!-- Code highlighting (CDN) -->
+  <link rel="stylesheet" href="https://unpkg.com/reveal.js@5.1.0/plugin/highlight/zenburn.css" />
+
+  <style>
+    :root {
+      --accent: #bd93f9;
+      --accent-dim: rgba(189, 147, 249, 0.15);
+      --bg-dark: #282a36;
+      --text-muted: #bd93f9;
+      --card-bg: rgba(68, 71, 90, 0.6);
+      --card-border: rgba(98, 114, 164, 0.6);
+    }
+
+    body {
+      background: var(--bg-dark);
+    }
+
+    .reveal .slides {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+      text-transform: none;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #f8f8f2;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    
+    .reveal h1 { font-size: 2.5em; margin-bottom: 0.5em; background: linear-gradient(135deg, #ff79c6 0%, #bd93f9 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .reveal h2 { font-size: 1.6em; color: #ff79c6; border-bottom: 2px solid var(--accent); padding-bottom: 0.3em; margin-bottom: 0.8em; display: inline-block; }
+    .reveal h3 { font-size: 1.2rem; color: #50fa7b; margin-bottom: 0.8rem; }
+
+    .reveal p, .reveal ul, .reveal ol {
+      color: #f8f8f2;
+      font-weight: 400;
+    }
+
+    .reveal .accent { color: #8be9fd !important; font-weight: 600; }
+    .reveal .muted { color: var(--text-muted); opacity: 0.9; }
+
+    .reveal .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.4em 0.8em;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      margin-right: 0.6em;
+      font-size: 0.65em;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #f8f8f2;
+      background: var(--card-bg);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+    .reveal .pill:hover {
+      transform: translateY(-2px);
+      border-color: #bd93f9;
+      box-shadow: 0 10px 15px -3px rgba(189, 147, 249, 0.2);
+    }
+
+    .reveal .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .reveal pre {
+      background: #282a36;
+      border: 1px solid #6272a4;
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    .reveal pre code {
+      max-height: 450px;
+      font-family: 'Fira Code', 'JetBrains Mono', monospace;
+      font-size: 0.9em;
+      line-height: 1.5;
+    }
+
+    .reveal .small {
+      font-size: 0.75em;
+      line-height: 1.6;
+    }
+
+    .reveal .callout {
+      border-left: 5px solid #ff79c6;
+      padding: 1rem 1.5rem;
+      background: rgba(40, 42, 54, 0.9);
+      border-radius: 0 12px 12px 0;
+      box-shadow: 4px 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .reveal .kpi {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .reveal .kpi > div {
+      border: 1px solid var(--card-border);
+      background: linear-gradient(145deg, rgba(68, 71, 90, 0.4) 0%, rgba(40, 42, 54, 0.8) 100%);
+      border-radius: 16px;
+      padding: 1.2rem;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    .reveal .kpi > div:hover {
+      transform: scale(1.05);
+      border-color: #50fa7b;
+    }
+    .reveal .kpi .label { font-size: 0.7em; color: #6272a4; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+    .reveal .kpi .value { font-size: 1.4em; font-weight: 700; color: #f1fa8c; }
+
+    .reveal a { color: #8be9fd; text-decoration: none; border-bottom: 1px dashed #8be9fd; transition: all 0.2s; }
+    .reveal a:hover { color: #50fa7b; border-bottom-style: solid; }
+
+    .footer {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #6272a4;
+      z-index: 50;
+      user-select: none;
+      letter-spacing: 0.05em;
+    }
+
+    .kbd {
+      padding: 0.2em 0.5em;
+      border: 1px solid #6272a4;
+      border-bottom-width: 3px;
+      border-radius: 6px;
+      font-size: 0.8em;
+      background: #44475a;
+      color: #f8f8f2;
+      font-family: monospace;
+      margin: 0 0.2em;
+    }
+
+    /* Custom scrollbar for code blocks */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #282a36; }
+    ::-webkit-scrollbar-thumb { background: #6272a4; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #bd93f9; }
+  </style>
+</head>
+
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <section>
+        <h1>NSP（Next State Prediction）</h1>
+        <h3 class="muted">用 Transformer 做“下一状态预测”的最小可运行项目</h3>
+        <p style="margin-top: 1.2rem;">
+          <span class="pill">Python 3.12</span>
+          <span class="pill">uv</span>
+          <span class="pill">PyTorch</span>
+          <span class="pill">Synthetic Data</span>
+        </p>
+        <p class="small muted" style="margin-top: 1.5rem;">
+          导航：<span class="kbd">←</span> <span class="kbd">→</span> / 概览：<span class="kbd">Esc</span>
+        </p>
+      </section>
+
+      <section>
+        <h2>一句话概括</h2>
+        <div class="callout">
+          给你一段历史行为/状态序列 <span class="accent">s₁, s₂, …, sₜ</span>，
+          模型输出下一步状态 <span class="accent">ŝₜ₊₁</span>。
+        </div>
+        <div class="kpi">
+          <div>
+            <div class="label">输入</div>
+            <div class="value">状态 token 序列</div>
+          </div>
+          <div>
+            <div class="label">输出</div>
+            <div class="value">下一个 token</div>
+          </div>
+          <div>
+            <div class="label">训练目标</div>
+            <div class="value">交叉熵 / PPL</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>NSP 与 Transformer 的关系</h2>
+        <ul>
+          <li>NSP 本质是序列建模：最大化 $P(s_{t+1}\mid s_{\le t})$</li>
+          <li>Transformer 的“自注意力 + 因果掩码”正适合做这件事</li>
+          <li>这和语言模型的 next-token prediction 是同构问题</li>
+        </ul>
+        <p class="small muted">差异只在于 token 的含义：单词 vs 行为/状态。</p>
+      </section>
+
+      <section>
+        <h2>工程结构（你现在的 repo）</h2>
+        <div class="grid2 small">
+          <div>
+            <h3 class="accent">核心代码</h3>
+            <ul>
+              <li><b>src/nsp_test/data.py</b>：合成序列生成 + Dataset</li>
+              <li><b>src/nsp_test/model.py</b>：TransformerNSP（因果 mask）</li>
+              <li><b>src/nsp_test/train.py</b>：训练/验证/保存 ckpt</li>
+              <li><b>src/nsp_test/infer.py</b>：加载 ckpt + 推理</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="accent">产出与入口</h3>
+            <ul>
+              <li><b>artifacts/</b>：训练产物（model.pt/config/metrics）</li>
+              <li><b>main.py</b>：简单 CLI（train / infer）</li>
+              <li><b>README.md</b>：安装与运行命令</li>
+              <li><b>pyproject.toml</b>：依赖与打包配置（src-layout）</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>数据：我们怎么“没有真实数据也能跑”</h2>
+        <ul>
+          <li>每个行为/状态用一个离散 id 表示：0..V-1</li>
+          <li>内置一个合成器：模拟“人类行为有模式、有簇、有惯性、也有噪声”</li>
+          <li>可以用它先验证：模型能学到结构，loss 会下降</li>
+        </ul>
+        <div class="callout small" style="margin-top: 1rem;">
+          合成器的直觉：状态有“cluster”，大概率停留在当前 cluster，偶尔切换；
+          还会有少量重复与噪声。
+        </div>
+      </section>
+
+      <section>
+        <h2>数据形式（训练用）</h2>
+        <div class="grid2">
+          <div class="small">
+            <h3 class="accent">原始序列</h3>
+            <p class="muted">shape: (N, T)</p>
+            <pre><code class="language-text">seq = [s0, s1, s2, s3, ...]</code></pre>
+          </div>
+          <div class="small">
+            <h3 class="accent">监督信号（NSP）</h3>
+            <p class="muted">输入 x 是前 T-1 个；标签 y 是后 T-1 个</p>
+            <pre><code class="language-text">x = [s0, s1, s2, ... s(T-2)]
+ y = [s1, s2, s3, ... s(T-1)]</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>模型：TransformerNSP</h2>
+        <ul>
+          <li>Embedding：token embedding + position embedding</li>
+          <li>主体：TransformerEncoder + <span class="accent">因果 attention mask</span></li>
+          <li>输出：每个时间步预测下一 token 的 logits</li>
+        </ul>
+        <pre><code class="language-python"># logits: (B, T, vocab_size)
+logits = model(x)
+loss = cross_entropy(logits.view(-1, V), y.view(-1))</code></pre>
+      </section>
+
+      <section>
+        <h2>因果掩码（Causal Mask）到底做了什么？</h2>
+        <p class="small">
+          在预测第 t 个位置时，只允许注意到 0..t 的历史，不允许“偷看未来”。
+        </p>
+        <pre><code class="language-python"># True 表示 mask 掉（不可见）
+mask = torch.triu(torch.ones((T, T), dtype=torch.bool), diagonal=1)
+# 上三角被 mask，确保注意力只能看历史</code></pre>
+        <p class="small muted">这就是把 Transformer 变成“下一步预测器”的关键。</p>
+      </section>
+
+      <section>
+        <h2>训练与评估指标</h2>
+        <ul>
+          <li><b>Loss</b>：token-level cross entropy</li>
+          <li><b>Perplexity</b>：$\exp(\text{loss})$（越低越好）</li>
+          <li><b>Accuracy</b>：预测 next token 是否命中（合成数据上会比较直观）</li>
+        </ul>
+        <div class="callout small" style="margin-top: 0.9rem;">
+          真实业务里经常还会加：Top-k accuracy、MRR、AUC、序列级别指标、在线 AB 等。
+        </div>
+      </section>
+
+      <section>
+        <h2>怎么跑（最短路径）</h2>
+        <div class="grid2">
+          <div>
+            <h3 class="accent">安装</h3>
+            <pre><code class="language-powershell">cd e:\development\nsp_test
+uv add torch
+uv pip install -e .</code></pre>
+          </div>
+          <div>
+            <h3 class="accent">训练</h3>
+            <pre><code class="language-powershell">uv run python -m nsp_test.train \
+  --epochs 5 \
+  --run-name demo</code></pre>
+          </div>
+        </div>
+        <p class="small muted">产物：artifacts/demo/model.pt + config.json + metrics.jsonl</p>
+      </section>
+
+      <section>
+        <h2>推理示例：给上下文预测下一步</h2>
+        <pre><code class="language-powershell">uv run python -m nsp_test.infer \
+  --ckpt artifacts/demo/model.pt \
+  --context 1,2,3,4,5,6,7,8,9,10</code></pre>
+        <p class="small muted">输出是 JSON：包含 context 与 predicted_next。</p>
+      </section>
+
+      <section>
+        <h2>应用举例（把“状态”替换成你的业务 token）</h2>
+        <div class="grid2 small">
+          <div>
+            <h3 class="accent">用户行为预测</h3>
+            <ul>
+              <li>状态：页面/按钮/功能点 id</li>
+              <li>用途：预测下一步动作、做引导/推荐</li>
+              <li>例：浏览商品 → 加购 → 下单 的链路预测</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="accent">系统状态演化</h3>
+            <ul>
+              <li>状态：告警级别、服务拓扑状态</li>
+              <li>用途：预测下一步异常、做预警</li>
+              <li>例：CPU 高 → 队列堆积 → 超时</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>如果你有真实数据：怎么接入？</h2>
+        <ol class="small">
+          <li>把你的事件/行为映射成离散 token（字典表）</li>
+          <li>按用户/会话切分为序列（N, T）</li>
+          <li>喂给 Dataset：x=[:-1], y=[1:]</li>
+          <li>处理变长：padding + attention mask（可选增强项）</li>
+        </ol>
+        <div class="callout small" style="margin-top: 0.9rem;">
+          你只要能给我一个“每行一个序列”的 CSV/JSONL 格式，我可以把数据读取、token 映射、padding/mask 全给你补齐。
+        </div>
+      </section>
+
+      <section>
+        <h2>真实数据格式模板（推荐两种）</h2>
+        <div class="grid2">
+          <div class="small">
+            <h3 class="accent">A. 序列级（CSV）</h3>
+            <p class="muted">每行一个用户/会话序列；events 用分隔符串起来。</p>
+            <pre><code class="language-text">user_id,session_id,events
+u1,s1,home&gt;search&gt;item_42&gt;add_to_cart&gt;checkout
+u2,s9,home&gt;category&gt;item_7&gt;favorite</code></pre>
+            <div class="callout small">
+              适合：你已经能把事件按时间排好序，并且能切 session。
+            </div>
+          </div>
+          <div class="small">
+            <h3 class="accent">B. 事件流（JSONL）</h3>
+            <p class="muted">每行一条事件；训练前在代码里排序 + groupby 成序列。</p>
+            <pre><code class="language-json">{"user_id":"u1","ts":1736900001,"event":"home"}
+{"user_id":"u1","ts":1736900009,"event":"search"}
+{"user_id":"u1","ts":1736900012,"event":"item_42"}
+{"user_id":"u1","ts":1736900020,"event":"add_to_cart"}</code></pre>
+            <div class="callout small">
+              适合：你现在只有埋点日志/流水，需要先做 sessionization。
+            </div>
+          </div>
+        </div>
+
+        <hr style="opacity: 0.25; margin: 1rem 0;" />
+
+        <div class="small">
+          <h3 class="accent">Token 映射（事件 → id）</h3>
+          <p class="muted">核心原则：同一种事件永远映射到同一个整数 id（并保存字典）。</p>
+          <pre><code class="language-text">token_map = {
+  "home": 1,
+  "search": 2,
+  "item_42": 381,
+  "add_to_cart": 9001,
+  ...
+}</code></pre>
+          <ul>
+            <li>训练用输入是整型序列：<span class="accent">[1,2,381,9001,...]</span></li>
+            <li>可选：加 special tokens（PAD=0, UNK=...）处理变长与新事件</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>未来扩展路线（可选）</h2>
+        <ul class="small">
+          <li>从“离散状态”扩展到“状态 + 连续特征”（多模态输入）</li>
+          <li>增加 padding mask 支持变长序列</li>
+          <li>加入 top-k、temperature、sampling 等生成策略</li>
+          <li>用 GPU/CUDA 加速（更大模型/更长序列）</li>
+          <li>把 NSP 变成策略模型/世界模型（更复杂的 next-state + reward）</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>常见问题（FAQ）</h2>
+        <div class="small">
+          <p><b>Q：为什么是“预测下一状态”，而不是分类一个最终结果？</b></p>
+          <p class="muted">A：NSP 是密集监督（每个时间步都有标签），样本效率高，也更适合做序列生成/规划。</p>
+
+          <p><b>Q：合成数据有意义吗？</b></p>
+          <p class="muted">A：有意义：能验证端到端链路、指标能下降、保存/加载/推理都没问题；换真数据只改数据层。</p>
+
+          <p><b>Q：怎么上 CUDA？</b></p>
+          <p class="muted">A：按 PyTorch 官方给你的 CUDA 安装命令替换依赖，然后训练参数里 `--device cuda`。</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>结束</h2>
+        <p class="callout">
+          这套工程的目标是：<span class="accent">用最少的代码</span>把 NSP 的核心流程
+          （数据 → 模型 → 训练 → 产物 → 推理）跑通。
+        </p>
+        <p class="small muted" style="margin-top: 1rem;">
+          下一步：给我一个你想要的真实数据格式（CSV/JSONL 示例），我可以把“真实行为数据读取 + token 化 + 变长 mask”补成可直接训练的版本。
+        </p>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="footer">NSP Project Slides · single-file HTML · Reveal.js CDN</div>
+
+  <!-- Reveal.js (CDN) -->
+  <script src="https://unpkg.com/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script src="https://unpkg.com/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+
+  <script>
+    // Initialize Reveal
+    Reveal.initialize({
+      hash: true,
+      slideNumber: 'c/t',
+      transition: 'slide',
+      backgroundTransition: 'fade',
+      center: false,
+      width: 1280,
+      height: 720,
+      margin: 0.07,
+      plugins: [ RevealHighlight ],
+    });
+  </script>
+</body>
+</html>
