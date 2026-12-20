@@ -54,3 +54,6 @@ uv run python -m nsp_test.infer --ckpt artifacts/demo/model.pt --context 1,2,3,4
 - 这里的“状态”用离散 id 表示（0..V-1）。真实场景里你可以把行为（点击/停留/购买…）映射成 token。
 - 如果你未来想接真实数据：只需要把你自己的 (N,T) 的整型序列喂给 `NextStateDataset` 即可。
 
+---
+
+> **License notice (2026-12-20):** this repository is licensed under the **MIT + NO CLAUDE License (MITNC-1.0)** — see [LICENSE](LICENSE). It supersedes earlier license statements in this README. Third-party components keep their original licenses. Upstream license: https://github.com/the-shop/mitnc
